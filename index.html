@@ -1,1 +1,83 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cidener Technology | Almacén</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script defer src="app.js"></script></head><body><section id="login" class="login"><h1>CIDENER TECHNOLOGY</h1><h2>Sistema de Control de Almacén</h2><form id="login-form"><input id="email" type="email" placeholder="Correo electrónico" required><input id="password" type="password" placeholder="Contraseña" required><button>Iniciar sesión</button><p id="msg"></p></form></section><div id="app" hidden><header><b>CIDENER TECHNOLOGY</b><button id="logout">Cerrar sesión</button></header><nav id="nav"></nav><main><h1 id="title">Panel principal</h1><div id="content"></div></main></div></body></html>
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Cidener Technology | Sistema de Control de Almacén</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Librería de Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Configuración de conexión -->
+  <script src="config.js"></script>
+
+  <!-- Funcionamiento del sistema -->
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+
+  <!-- Pantalla de inicio de sesión -->
+  <section id="login" class="login">
+
+    <h1>CIDENER TECHNOLOGY</h1>
+
+    <h2>Sistema de Control de Almacén</h2>
+
+    <form id="login-form">
+
+      <input
+        id="email"
+        type="email"
+        placeholder="Correo electrónico"
+        required
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Contraseña"
+        required
+      >
+
+      <button type="submit">
+        Iniciar sesión
+      </button>
+
+      <p id="msg"></p>
+
+    </form>
+
+  </section>
+
+  <!-- Aplicación principal -->
+  <div id="app" hidden>
+
+    <header>
+      <b>CIDENER TECHNOLOGY</b>
+
+      <button id="logout" type="button">
+        Cerrar sesión
+      </button>
+    </header>
+
+    <!-- Menú de navegación -->
+    <nav id="nav"></nav>
+
+    <!-- Contenido principal -->
+    <main>
+
+      <h1 id="title">Panel principal</h1>
+
+      <div id="content"></div>
+
+    </main>
+
+  </div>
+
+</body>
+</html>
