@@ -148,3 +148,150 @@ tbody tr:hover{background:rgba(218,247,235,.55)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+/* =========================================
+   CIDENER - COLORES Y EFECTOS INTERACTIVOS
+========================================= */
+
+:root {
+  --verde-profundo: #123B36;
+  --verde: #119B75;
+  --verde-luz: #36CFA5;
+  --naranja: #F3A738;
+  --fondo-claro: #F1F8F4;
+}
+
+/* Botones */
+button, .btn {
+  position: relative;
+  transition: all .25s ease !important;
+  cursor: pointer;
+}
+
+button:hover, .btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.12);
+  box-shadow: 0 9px 22px #119b7540;
+}
+
+button:active, .btn:active {
+  transform: scale(.96);
+}
+
+/* Colores de botones */
+button[type="submit"],
+button.primary,
+.btn-primary {
+  background: linear-gradient(135deg, #119B75, #36CFA5) !important;
+  color: white !important;
+  border: none;
+}
+
+/* Tarjetas */
+.card, .stat-card, .metric-card {
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.card:hover, .stat-card:hover, .metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px #123b3625;
+}
+
+/* Tablas */
+table {
+  border-collapse: separate;
+  border-spacing: 0 5px;
+}
+
+thead th {
+  background: linear-gradient(135deg, #123B36, #119B75);
+  color: white;
+}
+
+tbody tr {
+  transition: all .2s ease;
+}
+
+tbody tr:hover {
+  background: #dff8ed !important;
+  box-shadow: 0 4px 14px #119b7520;
+}
+
+tbody td {
+  transition: background .2s ease;
+}
+
+tbody td:hover {
+  background: #c8f3e1 !important;
+  cursor: help;
+}
+
+/* Campos */
+input, select, textarea {
+  transition: all .2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #36CFA5 !important;
+  box-shadow: 0 0 0 4px #36cfa530 !important;
+  outline: none;
+}
+
+/* Navegación */
+#nav button:hover {
+  background: linear-gradient(90deg, #119B75, #36CFA5);
+  color: white;
+}
+
+#nav button.active {
+  background: linear-gradient(90deg, #119B75, #36CFA5);
+  color: white;
+  box-shadow: 0 5px 15px #119b7540;
+}
+
+/* Ventana emergente de ayuda */
+#cidener-tooltip {
+  position: fixed;
+  z-index: 999999;
+  max-width: 260px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #123B36, #176c58);
+  color: white;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px #071f1c55;
+  border: 1px solid #36CFA5;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+#cidener-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#cidener-tooltip strong {
+  display: block;
+  color: #36CFA5;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+
+/* Animación de entrada */
+@keyframes cidenerAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#content {
+  animation: cidenerAppear .35s ease;
+}
