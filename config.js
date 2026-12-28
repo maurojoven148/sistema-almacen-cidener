@@ -1,2 +1,4 @@
-// Reemplaza ambos valores. Usa Project URL y Publishable key. Nunca uses service_role aquí.
-window.CIDENER_CONFIG={SUPABASE_URL:"https://awsbnygtrhgqhlftwiyl.supabase.co/rest/v1/",SUPABASE_ANON_KEY:"sb_publishable_w1Ge-1iEzMyZZ1G2lU8EhA_ewUW9rE1"};
+window.CIDENER_CONFIG = {
+  SUPABASE_URL: "https://awsbnygtrhgqhlftwiyl.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_w1Ge-1iEzMyZZ1G2lU8EhA_ewUW9rE1"
+};
