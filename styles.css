@@ -295,3 +295,20 @@ input:focus, select:focus, textarea:focus {
 #content {
   animation: cidenerAppear .35s ease;
 }
+
+#cidener-tooltip {
+  display: none;
+  position: fixed;
+  z-index: 999999;
+  max-width: 260px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #123B36;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0,0,0,.22);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
