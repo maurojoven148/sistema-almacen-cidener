@@ -95,7 +95,8 @@
     const c = $("#content");
     c.innerHTML = `<section class="panel"><h3>Pedidos recibidos</h3><div id="lista-pedidos">Cargando...</div></section>
       <section class="panel"><h3>Usuario de consulta de stock</h3>
-        <p>Este acceso solo permite ver el stock y pedir productos. Al guardar, reemplaza al anterior.</p>
+        <p>Solo permiten ver el stock y pedir productos. Para cambiar una contraseña, guarda el mismo usuario con la nueva. Las contraseñas se guardan cifradas y no se pueden ver.</p>
+        <div id="accesos">Cargando...</div>
         <form class="record" id="form-acceso">
           <label>Usuario<input name="usuario" required minlength="3" autocomplete="off"></label>
           <label>Contraseña (mínimo 8)<input name="clave" type="password" required minlength="8" autocomplete="new-password"></label>
@@ -106,8 +107,9 @@
       const f = e.target;
       const { error } = await publico().rpc("guardar_acceso_consulta", { p_usuario: f.elements.usuario.value, p_clave: f.elements.clave.value });
       alert(error ? error.message : "Acceso de consulta guardado.");
-      if (!error) f.reset();
+      if (!error) { f.reset(); accesos(); }
     };
+    accesos();
     const host = $("#lista-pedidos");
     const { data, error } = await publico().from("pedidos").select("*").order("id", { ascending: false }).limit(200);
     if (error) return void (host.textContent = error.message);
@@ -129,6 +131,34 @@
       else { pedidos(); revisar(); }
     };
   }
+
+  async function accesos() {
+    const host = $("#accesos");
+    const { data, error } = await publico().rpc("listar_accesos_consulta");
+    if (!host) return;
+    if (error) return void (host.textContent = error.message);
+    host.innerHTML = data.length ? `<div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Acciones</th></tr></thead><tbody>
+      ${data.map(u => `<tr><td>${esc(u)}</td><td>
+        <button type="button" class="secondary" data-cambiar="${esc(u)}">Cambiar contraseña</button>
+        <button type="button" class="danger" data-quitar="${esc(u)}">Borrar</button></td></tr>`).join("")}</tbody></table></div>`
+      : "<p>Todavía no hay usuarios de consulta.</p>";
+    host.onclick = async e => {
+      const { cambiar, quitar } = e.target.dataset;
+      if (cambiar) {
+        const f = $("#form-acceso");
+        f.elements.usuario.value = cambiar;
+        f.elements.clave.focus();
+      }
+      if (quitar && confirm(`¿Borrar el usuario ${quitar}?`)) {
+        const { error } = await publico().rpc("borrar_acceso_consulta", { p_usuario: quitar });
+        if (error) alert(error.message);
+        accesos();
+      }
+    };
+  }
+
+  // Al cerrar la ventana pública se descarta lo escrito
+  dlg.addEventListener("close", () => { dlg.innerHTML = ""; });
 
   function manual() {
     $("#title").textContent = "Manual";
