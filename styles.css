@@ -1,3 +1,4 @@
+
 /* =====================================================
    CIDENER TECHNOLOGY
    SISTEMA DE CONTROL DE ALMACÉN
@@ -1138,4 +1139,11 @@ button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 .toast { padding: 13px 16px; border-radius: 8px; background: #063c3a; color: #fff; border-left: 5px solid var(--mint); animation: entrar .2s; }
 .toast.bad { border-left-color: var(--red); }
 @media (prefers-reduced-motion: reduce) { #content > *, .toast { animation: none; } }
-
+.ayuda { background: #fff; border: 1px solid #d9e3e1; border-left: 4px solid var(--mint); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
+summary { cursor: pointer; font-weight: 600; }
+.publico-botones { display: flex; gap: 8px; margin-top: 10px; }
+.publico-botones button { flex: 1; padding: 10px; }
+dialog.publico { width: min(640px, 94vw); max-height: 88vh; border: 0; border-radius: 12px; padding: 18px; color: var(--ink); }
+dialog.publico table { width: 100%; }
+dialog.publico input { width: 100%; padding: 8px; box-sizing: border-box; }
+dialog.publico td input { width: 80px; }
