@@ -1218,3 +1218,25 @@ dialog.publico[open] { animation: subir .25s ease-out; }
 #login-form .btn-primary, .app .logout-button { background: var(--azul); box-shadow: none; }
 .app .panel { border-top-color: var(--azul); }
 @media (max-width:680px) { .sidebar-brand { display: none; } }
+
+/* ===== Manual interactivo ===== */
+.manual { display: grid; gap: 12px; }
+.m-portada { padding: 22px; border-radius: 14px; color: #fff; background: linear-gradient(rgba(6,39,92,.85),rgba(0,102,227,.8)), url(bodega.svg) center/cover; }
+.m-portada h3 { margin: 0 0 12px; color: #fff; }
+.m-flujo { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.m-flujo li { background: #fff; color: #06275c; border-radius: 20px; padding: 8px 14px; font-weight: 700; animation: subir .5s both; }
+#m-buscar { padding: 12px; border: 1px solid #c5d3d1; border-radius: 10px; font: inherit; }
+.manual details { background: #fff; border-radius: 12px; border-left: 6px solid var(--c); box-shadow: 0 3px 12px rgba(6,39,92,.08); }
+.manual summary { display: flex; align-items: center; gap: 14px; padding: 14px; list-style: none; }
+.manual summary::after { content: "＋"; margin-left: auto; font-size: 22px; color: var(--c); transition: transform .25s; }
+.manual details[open] summary::after { transform: rotate(45deg); }
+.manual small { display: block; font-weight: 400; color: var(--muted); }
+.m-ico { flex: none; width: 52px; height: 52px; display: grid; place-items: center; font-size: 27px; border-radius: 14px; background: var(--c); transition: transform .25s; }
+.manual summary:hover .m-ico, .manual details[open] .m-ico { transform: rotate(-8deg) scale(1.08); }
+.m-cuerpo { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); gap: 10px; padding: 0 14px 14px; }
+.manual details[open] .m-cuerpo { animation: subir .35s ease-out; }
+.m-campo { border: 1px solid #e1e9f2; border-top: 3px solid var(--c); border-radius: 10px; padding: 10px 12px; }
+.m-campo p { margin: 5px 0 0; }
+.m-ej { font-size: 13px; color: var(--muted); }
+.m-tip { grid-column: 1 / -1; margin: 0; padding: 10px 12px; background: #fff7e0; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .m-flujo li, .manual .m-cuerpo { animation: none !important; } }

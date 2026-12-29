@@ -182,7 +182,7 @@
       const t = caja.appendChild(Object.assign(document.createElement("div"), { className: "toast", textContent: texto }));
       setTimeout(() => t.remove(), 8000);
       if (window.Notification?.permission === "granted") {
-        try { new Notification("Almacén Cidener", { body: texto, icon: "logo.svg" }); } catch {}
+        try { new Notification("Almacén Cidener", { body: texto, icon: "icono.png" }); } catch {}
       }
     }
     ultimo = Math.max(ultimo || 0, max);
@@ -193,3 +193,13 @@
     if (e.target.closest('[data-p="pedidos"]') && window.Notification?.permission === "default") Notification.requestPermission();
   });
 })();
+
+// En celular las tablas se muestran como tarjetas: cada celda necesita su título
+new MutationObserver(() => {
+  document.querySelectorAll("#content .table-wrap table").forEach(t => {
+    const titulos = [...t.querySelectorAll("thead th")].map(th => th.textContent.trim());
+    t.querySelectorAll("tbody tr").forEach(tr => [...tr.cells].forEach((td, i) => {
+      if (titulos[i]) td.dataset.label = titulos[i];
+    }));
+  });
+}).observe(document.querySelector("#content"), { childList: true, subtree: true });
