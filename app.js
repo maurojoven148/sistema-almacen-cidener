@@ -135,7 +135,11 @@
     }[c]));
 
   const notify = message => alert(message);
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  };
 
   const val = (id, root = document) =>
     $(id, root)?.value?.trim() || "";
@@ -524,7 +528,7 @@
   async function getInventory() {
     const [u, i] = await Promise.all([
       sb.from("unidades")
-        .select("*")
+        .select("*, modelos(nombre,marca,descripcion)")
         .order("id", { ascending: true })
         .limit(1000),
 
@@ -900,9 +904,11 @@
       it.codigo_simec = x.codigo_simec || "";
       it.numero_serie = x.numero_serie || "";
       it.estado_equipo = x.estado || "";
-      it.descripcion = x.descripcion || x.nombre || "";
-      it.marca = x.marca || "";
-      it.modelo = x.modelo || "";
+      it.descripcion = x.modelos?.descripcion || x.modelos?.nombre || "";
+      it.marca = x.modelos?.marca || "";
+      it.modelo = x.modelos?.nombre || "";
+      it.cantidad = "1";
+      it.unidad = "Unidad";
     }
 
     drawItems();
@@ -954,123 +960,23 @@
       }
     }));
 
-    // EDICIÓN DE DOCUMENTO EXISTENTE
-    if (editId) {
-      try {
-        const { doc } = await getDocument(editId);
-
-        if (documentIsProtected(doc)) {
-          notify(
-            "El documento está protegido y no se puede modificar."
-          );
-          await render("documentos");
-          return;
-        }
-
-        if (doc.tipo !== type) {
-          notify("No se puede cambiar el tipo de documento.");
-          return;
-        }
-
-        const { error: updateError } = await sb
-          .from("documentos")
-          .update({
-            numero: fd.numero || null,
-            fecha: fd.fecha || today(),
-            datos_generales: fd,
-            observaciones: fd.observaciones || null,
-            actualizado_en: new Date().toISOString()
-          })
-          .eq("id", editId);
-
-        if (updateError) throw updateError;
-
-        const { error: deleteItemsError } = await sb
-          .from("documento_items")
-          .delete()
-          .eq("documento_id", editId);
-
-        if (deleteItemsError) throw deleteItemsError;
-
-        const newPayload = payload.map(item => ({
-          ...item,
-          documento_id: editId
-        }));
-
-        const { error: insertItemsError } = await sb
-          .from("documento_items")
-          .insert(newPayload);
-
-        if (insertItemsError) throw insertItemsError;
-
-        notify("Documento modificado correctamente.");
-        await render("documentos");
-
-      } catch (error) {
-        console.error(error);
-        notify(
-          "No se pudo modificar el documento: " + error.message
-        );
-      }
-
-      return;
-    }
-
-    // CREACIÓN DE DOCUMENTO NUEVO
-    const isRequest = type === "SOLICITUD";
-
-    const { data: userData, error: userError } =
-      await sb.auth.getUser();
-
-    if (userError || !userData.user) {
-      notify("No se pudo identificar al usuario.");
-      return;
-    }
-
-    const status = isRequest
-      ? "BORRADOR"
-      : "PENDIENTE_CONFIRMACION";
-
-    const { data: doc, error } = await sb
-      .from("documentos")
-      .insert({
-        tipo: type,
-        numero: fd.numero || null,
-        fecha: fd.fecha || today(),
-        estado: status,
-        datos_generales: fd,
-        observaciones: fd.observaciones || null,
-        creado_por: userData.user.id
-      })
-      .select()
-      .single();
+    // Guarda cabecera y artículos en una sola transacción
+    const { error } = await sb.rpc("guardar_documento", {
+      p_id: editId,
+      p_tipo: type,
+      p_datos: fd,
+      p_items: payload
+    });
 
     if (error) {
       notify("No se pudo guardar el documento: " + error.message);
       return;
     }
 
-    const newPayload = payload.map(item => ({
-      ...item,
-      documento_id: doc.id
-    }));
-
-    const { error: itemError } = await sb
-      .from("documento_items")
-      .insert(newPayload);
-
-    if (itemError) {
-      await sb.from("documentos").delete().eq("id", doc.id);
-
-      notify(
-        "No se pudieron guardar los artículos: " + itemError.message
-      );
-
-      return;
-    }
-
     notify(
-      "Documento guardado. El inventario todavía no fue modificado."
+      editId
+        ? "Documento modificado correctamente."
+        : "Documento guardado. El inventario todavía no fue modificado."
     );
 
     await render("documentos");
