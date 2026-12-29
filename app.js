@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -179,6 +180,8 @@
         cfg.SUPABASE_ANON_KEY.trim()
       );
 
+      window.sbCidener = sb;
+
       const { data, error } = await sb.auth.getSession();
 
       if (error) throw error;
@@ -198,7 +201,9 @@
     const buttons = [
       ["dashboard", "Panel principal"],
       ...Object.entries(defs).map(([k, v]) => [k, v.label]),
-      ["documentos", "Documentos e historial"]
+      ["documentos", "Documentos e historial"],
+      ["pedidos", "Pedidos"],
+      ["manual", "Manual"]
     ];
 
     $("#nav").innerHTML = buttons.map(([k, label]) =>
@@ -229,6 +234,8 @@
 
   async function render(page) {
     currentPage = page;
+
+    if (window.paginasExtra?.[page]) return window.paginasExtra[page]();
 
     $("#title").textContent =
       page === "dashboard"
