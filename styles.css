@@ -1040,3 +1040,44 @@ tbody td:hover {
     transition-duration: .01ms !important;
   }
 }
+/* Mostrar u ocultar contraseña */
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #16866d;
+  box-shadow: none;
+}
+
+.password-toggle:hover {
+  background: #e4f5ef;
+  color: #07504b;
+  transform: translateY(-50%);
+  box-shadow: none;
+}
+
+.password-toggle:active {
+  transform: translateY(-50%) scale(.95);
+}
