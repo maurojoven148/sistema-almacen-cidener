@@ -1086,6 +1086,28 @@
   // VERIFICACIÓN DE CONTRASEÑA
   // --------------------------------------------------
 
+  // Pide la contraseña en un campo oculto (prompt() la mostraba en pantalla)
+  function pedirClave() {
+    return new Promise(resolve => {
+      const d = document.createElement("dialog");
+      d.className = "publico";
+      d.innerHTML = `<form method="dialog">
+        <label>Por seguridad, ingresa tu contraseña
+          <input type="password" autocomplete="off" required></label>
+        <button value="ok">Continuar</button>
+        <button value="no" class="secondary" formnovalidate>Cancelar</button></form>`;
+      d.onclose = () => {
+        const input = d.querySelector("input");
+        const value = d.returnValue === "ok" ? input.value : null;
+        input.value = "";
+        d.remove();
+        resolve(value);
+      };
+      document.body.appendChild(d);
+      d.showModal();
+    });
+  }
+
   async function verifyPassword() {
     const { data, error } = await sb.auth.getUser();
 
@@ -1096,9 +1118,7 @@
       return false;
     }
 
-    const password = prompt(
-      "Por seguridad, ingresa tu contraseña para continuar:"
-    );
+    const password = await pedirClave();
 
     if (password === null) return false;
 
@@ -1583,6 +1603,9 @@
     if (error) {
       $("#msg").textContent = error.message;
     } else {
+      $("#password").value = "";
+      $("#password").type = "password";
+      $("#msg").textContent = "";
       show();
     }
   };
