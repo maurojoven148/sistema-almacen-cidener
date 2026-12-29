@@ -177,7 +177,8 @@
 
       sb = window.supabase.createClient(
         cfg.SUPABASE_URL.trim().replace(/\/+$/, ""),
-        cfg.SUPABASE_ANON_KEY.trim()
+        cfg.SUPABASE_ANON_KEY.trim(),
+        { auth: { storage: window.sessionStorage } }
       );
 
       window.sbCidener = sb;
@@ -197,6 +198,7 @@
   function show() {
     $("#login").hidden = true;
     $("#app").hidden = false;
+    sb.auth.getUser().then(({ data }) => { $("#user-email").textContent = data.user?.email || ""; });
 
     const buttons = [
       ["dashboard", "Panel principal"],
@@ -265,7 +267,7 @@
         </div>
 
         <section class="panel">
-          <h3>Sistema de Control de Almacén Cidener Technology</h3>
+          <h3>Cómo funciona el inventario</h3>
           <p>
             Los documentos se guardan como borradores o pendientes.
             El inventario solo cambia cuando confirmas expresamente
@@ -1596,4 +1598,3 @@
   start();
 
 })();
-
