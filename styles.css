@@ -1143,10 +1143,10 @@ button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 summary { cursor: pointer; font-weight: 600; }
 .publico-botones { display: flex; gap: 8px; margin-top: 10px; }
 .publico-botones button { flex: 1; padding: 10px; }
-dialog.publico { width: min(640px, 94vw); max-height: 88vh; border: 0; border-radius: 12px; padding: 18px; color: var(--ink); }
+dialog.publico:not(.acceso) { width: min(640px, 94vw); max-height: 88vh; border: 0; border-radius: 12px; padding: 18px; color: var(--ink); }
 dialog.publico table { width: 100%; }
-dialog.publico input { width: 100%; padding: 8px; box-sizing: border-box; }
-dialog.publico td input { width: 80px; }
+dialog.publico:not(.acceso) input { width: 100%; padding: 8px; box-sizing: border-box; }
+dialog.publico:not(.acceso) td input { width: 80px; }
 
 /* Estructura: menú fijo, cabecera visible y cierre de sesión */
 .app .sidebar { overflow-y: auto; }
@@ -1162,7 +1162,7 @@ dialog.publico td input { width: 80px; }
 .brand-info { display: grid; }
 @media (max-width: 900px) { .main-layout { margin-left: 218px; } }
 @media (max-width: 680px) { .main-layout { margin-left: 0; } #user-email, .system-status { display: none; } }
-#login-form .btn-primary { width: 100%; margin-top: 16px; }
+#login-form .btn-primary, #acceso .btn-primary { width: 100%; margin-top: 16px; }
 .login-footer { text-align: center; margin-top: 16px; color: var(--muted); font-size: 12px; }
 
 /* ===== Color, ilustraciones y celular ===== */
@@ -1215,7 +1215,7 @@ dialog.publico[open] { animation: subir .25s ease-out; }
 .marca-caja { width: 100%; background: #fff; border-radius: 12px; padding: 12px; }
 .marca-caja img { width: 100%; display: block; }
 .app .sidebar { background: linear-gradient(170deg,#0a5ccc,#06275c); }
-#login-form .btn-primary, .app .logout-button { background: var(--azul); box-shadow: none; }
+#login-form .btn-primary, #acceso .btn-primary, .app .logout-button { background: var(--azul); box-shadow: none; }
 .app .panel { border-top-color: var(--azul); }
 @media (max-width:680px) { .sidebar-brand { display: none; } }
 
@@ -1242,18 +1242,18 @@ dialog.publico[open] { animation: subir .25s ease-out; }
 @media (prefers-reduced-motion: reduce) { .m-flujo li, .manual .m-cuerpo { animation: none !important; } }
 
 /* ===== Ventana de consulta con la marca ===== */
-dialog.publico { border-top: 6px solid #0066e3; box-shadow: 0 25px 70px rgba(6,39,92,.4); }
+dialog.publico:not(.acceso) { border-top: 6px solid #0066e3; box-shadow: 0 25px 70px rgba(6,39,92,.4); }
 dialog.publico::backdrop { background: linear-gradient(120deg, rgba(6,39,92,.8), rgba(0,102,227,.55)); backdrop-filter: blur(4px); }
 .pub-cabeza { text-align: center; margin: 6px 0 14px; }
 .pub-cabeza img { width: min(220px,70%); animation: flotar 3s ease-in-out infinite; }
 .pub-cabeza h3 { margin: 8px 0 0; color: #06275c; }
-dialog.publico label { display: block; margin-bottom: 10px; font-weight: 600; }
-dialog.publico input { border: 1px solid #b9cfee; border-radius: 10px; font: inherit; min-height: 44px; }
-dialog.publico input:focus { outline: 3px solid rgba(0,102,227,.3); border-color: #0066e3; }
-dialog.publico button { border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; font: inherit; font-weight: 700; color: #fff; background: #0066e3; cursor: pointer; transition: filter .15s, transform .1s; }
-dialog.publico button:hover { filter: brightness(1.1); }
-dialog.publico button:active { transform: scale(.97); }
-dialog.publico button.secondary, dialog.publico #ver-clave { background: #e3f1ff; color: #0a4ea8; }
+dialog.publico:not(.acceso) label { display: block; margin-bottom: 10px; font-weight: 600; }
+dialog.publico:not(.acceso) input { border: 1px solid #b9cfee; border-radius: 10px; font: inherit; min-height: 44px; }
+dialog.publico:not(.acceso) input:focus { outline: 3px solid rgba(0,102,227,.3); border-color: #0066e3; }
+dialog.publico:not(.acceso) button { border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; font: inherit; font-weight: 700; color: #fff; background: #0066e3; cursor: pointer; transition: filter .15s, transform .1s; }
+dialog.publico:not(.acceso) button:hover { filter: brightness(1.1); }
+dialog.publico:not(.acceso) button:active { transform: scale(.97); }
+dialog.publico:not(.acceso) button.secondary { background: #e3f1ff; color: #0a4ea8; }
 dialog.publico #acceso .btn-primary { width: 100%; }
 .clave-caja { display: flex; gap: 8px; margin-top: 4px; }
 .clave-caja input { flex: 1; min-width: 0; }
@@ -1262,3 +1262,8 @@ dialog.publico #pedido summary { background: linear-gradient(135deg,#0a5ccc,#062
 dialog.publico #pedido td { padding: 8px; border-bottom: 1px solid #e1e9f2; }
 dialog.publico #pedido details { animation: subir .35s both; }
 @media (prefers-reduced-motion: reduce) { .pub-cabeza img, dialog.publico #pedido details { animation: none; } }
+
+/* Acceso de consulta: idéntico al inicio de sesión */
+dialog.acceso { margin: auto; max-height: 94vh; overflow-y: auto; color: var(--ink); }
+dialog.acceso::backdrop { background: linear-gradient(120deg, rgba(6,60,58,.55), rgba(59,130,246,.3)), url(bodega.svg) center/cover; backdrop-filter: none; }
+dialog.acceso[open] { animation: rise .65s ease both; }

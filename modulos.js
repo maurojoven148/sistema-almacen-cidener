@@ -33,19 +33,38 @@
   document.body.appendChild(dlg);
 
   function abrir(pedir) {
-    dlg.innerHTML = `<form method="dialog"><button class="secondary">Cerrar</button></form>
-      <div class="pub-cabeza"><img src="logo-cidener.png" alt="Cidener Technology"><h3>${pedir ? "Solicitar productos" : "Ver stock"}</h3></div>
+    // Misma estructura y clases que el inicio de sesión principal
+    const ojo = $("#togglePassword").innerHTML.replace('id="passwordEye"', "");
+    dlg.className = "publico login acceso";
+    dlg.innerHTML = `<div class="login-card">
+      <div class="login-brand">
+        <h1 class="login-marca"><img src="logo-cidener.png" alt="Cidener Technology"></h1>
+        <p>${pedir ? "Solicitar productos" : "Ver stock"}</p>
+      </div>
       <form id="acceso">
-        <label>Usuario de consulta<input name="usuario" required autocomplete="off"></label>
-        <label>Contraseña<span class="clave-caja"><input name="clave" type="password" required autocomplete="off"><button type="button" id="ver-clave" aria-pressed="false">👁️ Ver</button></span></label>
-        <button type="submit" class="btn btn-primary">Ingresar</button><p id="error-acceso" role="status"></p>
-      </form>`;
+        <div class="form-group">
+          <label for="usuario-consulta">Usuario de consulta</label>
+          <input id="usuario-consulta" name="usuario" type="text" placeholder="Ingresa tu usuario" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="clave-consulta">Contraseña</label>
+          <div class="password-wrapper">
+            <input id="clave-consulta" name="clave" type="password" placeholder="Ingresa tu contraseña" required autocomplete="off">
+            <button type="button" id="ver-clave" class="password-toggle" aria-label="Mostrar contraseña" aria-pressed="false">${ojo}</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Ingresar</button>
+        <p id="error-acceso" class="message" role="status"></p>
+      </form>
+      <form method="dialog" class="publico-botones"><button class="secondary">Cerrar</button></form>
+      <div class="login-footer"><span>© 2026</span></div>
+    </div>`;
     dlg.showModal();
     $("#ver-clave").onclick = e => {
       const input = $("#acceso").elements.clave;
       const ver = input.type === "password";
       input.type = ver ? "text" : "password";
-      e.currentTarget.textContent = ver ? "🙈 Ocultar" : "👁️ Ver";
+      e.currentTarget.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
       e.currentTarget.setAttribute("aria-pressed", ver);
     };
     $("#acceso").onsubmit = async e => {
@@ -58,6 +77,7 @@
   }
 
   function mostrar(pedir, data, cred) {
+    dlg.className = "publico";
     const grupos = {};
     data.forEach(x => (grupos[x.categoria] ||= []).push(x));
     dlg.innerHTML = `<form method="dialog"><button class="secondary">Cerrar</button></form>
