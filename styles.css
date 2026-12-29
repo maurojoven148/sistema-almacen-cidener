@@ -1240,3 +1240,25 @@ dialog.publico[open] { animation: subir .25s ease-out; }
 .m-ej { font-size: 13px; color: var(--muted); }
 .m-tip { grid-column: 1 / -1; margin: 0; padding: 10px 12px; background: #fff7e0; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { .m-flujo li, .manual .m-cuerpo { animation: none !important; } }
+
+/* ===== Ventana de consulta con la marca ===== */
+dialog.publico { border-top: 6px solid #0066e3; box-shadow: 0 25px 70px rgba(6,39,92,.4); }
+dialog.publico::backdrop { background: linear-gradient(120deg, rgba(6,39,92,.8), rgba(0,102,227,.55)); backdrop-filter: blur(4px); }
+.pub-cabeza { text-align: center; margin: 6px 0 14px; }
+.pub-cabeza img { width: min(220px,70%); animation: flotar 3s ease-in-out infinite; }
+.pub-cabeza h3 { margin: 8px 0 0; color: #06275c; }
+dialog.publico label { display: block; margin-bottom: 10px; font-weight: 600; }
+dialog.publico input { border: 1px solid #b9cfee; border-radius: 10px; font: inherit; min-height: 44px; }
+dialog.publico input:focus { outline: 3px solid rgba(0,102,227,.3); border-color: #0066e3; }
+dialog.publico button { border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; font: inherit; font-weight: 700; color: #fff; background: #0066e3; cursor: pointer; transition: filter .15s, transform .1s; }
+dialog.publico button:hover { filter: brightness(1.1); }
+dialog.publico button:active { transform: scale(.97); }
+dialog.publico button.secondary, dialog.publico #ver-clave { background: #e3f1ff; color: #0a4ea8; }
+dialog.publico #acceso .btn-primary { width: 100%; }
+.clave-caja { display: flex; gap: 8px; margin-top: 4px; }
+.clave-caja input { flex: 1; min-width: 0; }
+.clave-caja button { flex: none; }
+dialog.publico #pedido summary { background: linear-gradient(135deg,#0a5ccc,#06275c); color: #fff; padding: 10px 14px; border-radius: 10px; margin: 8px 0; }
+dialog.publico #pedido td { padding: 8px; border-bottom: 1px solid #e1e9f2; }
+dialog.publico #pedido details { animation: subir .35s both; }
+@media (prefers-reduced-motion: reduce) { .pub-cabeza img, dialog.publico #pedido details { animation: none; } }

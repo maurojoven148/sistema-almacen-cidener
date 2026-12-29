@@ -34,13 +34,20 @@
 
   function abrir(pedir) {
     dlg.innerHTML = `<form method="dialog"><button class="secondary">Cerrar</button></form>
-      <h3>Acceso de consulta</h3>
+      <div class="pub-cabeza"><img src="logo-cidener.png" alt="Cidener Technology"><h3>${pedir ? "Solicitar productos" : "Ver stock"}</h3></div>
       <form id="acceso">
         <label>Usuario de consulta<input name="usuario" required autocomplete="off"></label>
-        <label>Contraseña<input name="clave" type="password" required autocomplete="off"></label>
+        <label>Contraseña<span class="clave-caja"><input name="clave" type="password" required autocomplete="off"><button type="button" id="ver-clave" aria-pressed="false">👁️ Ver</button></span></label>
         <button type="submit" class="btn btn-primary">Ingresar</button><p id="error-acceso" role="status"></p>
       </form>`;
     dlg.showModal();
+    $("#ver-clave").onclick = e => {
+      const input = $("#acceso").elements.clave;
+      const ver = input.type === "password";
+      input.type = ver ? "text" : "password";
+      e.currentTarget.textContent = ver ? "🙈 Ocultar" : "👁️ Ver";
+      e.currentTarget.setAttribute("aria-pressed", ver);
+    };
     $("#acceso").onsubmit = async e => {
       e.preventDefault();
       const cred = { p_usuario: e.target.elements.usuario.value, p_clave: e.target.elements.clave.value };
@@ -54,7 +61,7 @@
     const grupos = {};
     data.forEach(x => (grupos[x.categoria] ||= []).push(x));
     dlg.innerHTML = `<form method="dialog"><button class="secondary">Cerrar</button></form>
-      <h3>${pedir ? "Solicitar productos" : "Stock disponible"}</h3>
+      <div class="pub-cabeza"><img src="logo-cidener.png" alt="Cidener Technology"><h3>${pedir ? "Solicitar productos" : "Stock disponible"}</h3></div>
       <form id="pedido">
         ${Object.entries(grupos).map(([g, xs]) => `<details open><summary>${esc(g)}</summary><table><tbody>
           ${xs.map(x => `<tr><td>${esc(x.nombre)}</td><td>${Number(x.disponible)} ${esc(x.unidad)}</td>
