@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -134,7 +133,18 @@
       "'": "&#39;"
     }[c]));
 
-  const notify = message => alert(message);
+  const notify = message => {
+    let box = $("#toasts");
+    if (!box) {
+      box = Object.assign(document.createElement("div"), { id: "toasts" });
+      box.setAttribute("role", "status");
+      document.body.appendChild(box);
+    }
+    const bad = /error|no se|no puede|protegido|completa/i.test(message);
+    const t = Object.assign(document.createElement("div"), { textContent: message, className: bad ? "toast bad" : "toast" });
+    box.appendChild(t);
+    setTimeout(() => t.remove(), bad ? 8000 : 4000);
+  };
   const today = () => {
     const d = new Date();
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -273,101 +283,148 @@
   // REGISTROS GENERALES
   // --------------------------------------------------
 
+  const refs = {
+    categoria_id: ["categorias", x => x.nombre],
+    modelo_id: ["modelos", x => `${x.nombre} ${x.marca || ""}`],
+    ubicacion_id: ["ubicaciones", x => x.nombre],
+    unidad_id: ["unidades", x => x.numero_serie],
+    insumo_id: ["insumos", x => x.nombre]
+  };
+  const options = {
+    estado: ["DISPONIBLE", "PRESTADO", "EN MANTENIMIENTO", "DE BAJA"],
+    tipo: ["INGRESO", "SALIDA", "DEVOLUCION"],
+    tipo_elemento: ["equipo", "insumo"]
+  };
+
   async function renderCrud(page) {
     const d = defs[page];
+    let editId = null;
+    let rows = [];
+    const lists = {};
+
+    await Promise.all(d.fields.filter(f => refs[f[0]]).map(async ([k]) => {
+      const { data, error } = await sb.from(refs[k][0]).select("*").limit(1000);
+      if (error) notify("No se pudo cargar la lista: " + error.message);
+      lists[k] = (data || []).map(x => [String(x.id), refs[k][1](x)]);
+    }));
+    if (currentPage !== page) return;
+
+    const control = ([k, label, type]) => {
+      const list = lists[k] || options[k]?.map(o => [o, o]);
+      if (!list) return `<input name="${k}" type="${type}" ${type === "number" ? 'step="any"' : ""}>`;
+      const blank = k === "estado" ? "" : '<option value="">Elegir…</option>';
+      return `<select name="${k}">${blank}${list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select>`;
+    };
 
     $("#content").innerHTML = `
       <section class="panel">
-        <h3>Nuevo registro</h3>
-
+        <h3 id="form-title">Nuevo registro</h3>
         <form class="record" id="rec">
-          ${d.fields.map(f => `
-            <label>
-              ${esc(f[1])}
-              <input
-                name="${esc(f[0])}"
-                type="${f[2]}"
-                ${f[2] === "number" ? 'step="any"' : ""}
-              >
-            </label>
-          `).join("")}
-
+          ${d.fields.map(f => `<label>${esc(f[1])}${control(f)}</label>`).join("")}
           <button type="submit">Guardar</button>
+          <button type="button" class="secondary" id="cancel" hidden>Cancelar edición</button>
         </form>
       </section>
-
       <section class="panel">
         <h3>Registros</h3>
+        <input id="search" type="search" placeholder="Buscar en ${esc(d.label.toLowerCase())}">
         <div id="rows">Cargando...</div>
-      </section>
-    `;
+      </section>`;
 
-    $("#rec").onsubmit = async e => {
+    const form = $("#rec");
+    const reset = () => {
+      editId = null;
+      form.reset();
+      $("#form-title").textContent = "Nuevo registro";
+      $("#cancel").hidden = true;
+    };
+
+    const draw = () => {
+      const q = $("#search").value.toLowerCase();
+      const text = (r, k) => lists[k]?.find(o => o[0] === String(r[k]))?.[1] ?? r[k] ?? "";
+      const shown = rows.filter(r => d.fields.some(([k]) => String(text(r, k)).toLowerCase().includes(q)));
+      $("#rows").innerHTML = !shown.length
+        ? `<p class="empty">${rows.length ? "Sin coincidencias." : "Todavía no hay registros. Usa el formulario para crear el primero."}</p>`
+        : `<div class="table-wrap"><table>
+            <thead><tr>${d.fields.map(f => `<th>${esc(f[1].replace("ID ", ""))}</th>`).join("")}<th>Acciones</th></tr></thead>
+            <tbody>${shown.map(r => `<tr>
+              ${d.fields.map(([k]) => `<td>${esc(text(r, k))}</td>`).join("")}
+              <td class="actions">
+                <button type="button" class="secondary" data-ed="${r.id}">Editar</button>
+                <button type="button" class="danger" data-del="${r.id}">Borrar</button>
+              </td></tr>`).join("")}</tbody></table></div>`;
+    };
+
+    const load = async () => {
+      const { data, error } = await sb.from(page).select("*").order("id", { ascending: false }).limit(500);
+      if (currentPage !== page) return;
+      if (error) return void ($("#rows").textContent = error.message);
+      rows = data || [];
+      draw();
+    };
+
+    $("#search").oninput = draw;
+    $("#cancel").onclick = reset;
+
+    $("#rows").onclick = async e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const row = rows.find(r => String(r.id) === (b.dataset.ed || b.dataset.del));
+
+      if (b.dataset.ed) {
+        reset();
+        editId = row.id;
+        d.fields.forEach(([k]) => {
+          const el = form.elements[k];
+          const v = row[k] ?? "";
+          if (el.tagName === "SELECT" && v !== "" && ![...el.options].some(o => o.value === String(v))) {
+            el.add(new Option(v, v));
+          }
+          el.value = v;
+        });
+        $("#form-title").textContent = "Editar registro";
+        $("#cancel").hidden = false;
+        form.scrollIntoView({ block: "center" });
+        return;
+      }
+
+      const warn = page === "movimientos" ? " El stock no cambiará." : "";
+      if (!confirm("¿Borrar este registro?" + warn + " No se puede deshacer.")) return;
+      const { data, error } = await sb.from(page).delete().eq("id", row.id).select();
+      if (error || !data?.length) {
+        notify(error?.code === "23503"
+          ? "No se puede borrar: otros registros lo están usando."
+          : "No se pudo borrar el registro. " + (error?.message || ""));
+        return;
+      }
+      if (editId === row.id) reset();
+      notify("Registro borrado.");
+      load();
+    };
+
+    form.onsubmit = async e => {
       e.preventDefault();
-
       const obj = {};
-
-      new FormData(e.target).forEach((v, k) => {
-        if (v !== "") {
-          const f = d.fields.find(x => x[0] === k);
-          obj[k] = f[2] === "number" ? Number(v) : v;
-        }
+      d.fields.forEach(([k, , type]) => {
+        const v = form.elements[k].value.trim();
+        if (v !== "") obj[k] = type === "number" ? Number(v) : v;
+        else if (editId) obj[k] = null;
       });
-
-      if (page === "movimientos") {
+      if (!Object.keys(obj).length) return notify("Completa el formulario antes de guardar.");
+      if (page === "movimientos" && !editId) {
         const { data } = await sb.auth.getUser();
         obj.usuario_id = data.user?.id;
       }
-
-      const { error } = await sb.from(page).insert(obj);
-
-      if (error) {
-        notify("Error: " + error.message);
-      } else {
-        notify("Registro guardado.");
-        e.target.reset();
-        loadCrud(page);
-      }
+      const { error } = editId
+        ? await sb.from(page).update(obj).eq("id", editId)
+        : await sb.from(page).insert(obj);
+      if (error) return notify("Error: " + error.message);
+      notify(editId ? "Cambios guardados." : "Registro guardado.");
+      reset();
+      load();
     };
 
-    loadCrud(page);
-  }
-
-  async function loadCrud(page) {
-    const { data, error } = await sb
-      .from(page)
-      .select("*")
-      .order("id", { ascending: false })
-      .limit(200);
-
-    if (error) {
-      $("#rows").textContent = error.message;
-      return;
-    }
-
-    if (!data?.length) {
-      $("#rows").textContent = "Todavía no hay registros.";
-      return;
-    }
-
-    const cols = Object.keys(data[0]);
-
-    $("#rows").innerHTML = `
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>
-          </thead>
-          <tbody>
-            ${data.map(r => `
-              <tr>
-                ${cols.map(c => `<td>${esc(r[c])}</td>`).join("")}
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      </div>
-    `;
+    load();
   }
 
   // --------------------------------------------------
@@ -1532,3 +1589,4 @@
   start();
 
 })();
+
