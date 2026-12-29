@@ -113,7 +113,9 @@
     if(!data?.length){host.textContent="Todavía no hay documentos guardados.";return;}
     host.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Número</th><th>Fecha</th><th>Estado</th><th>Inventario</th><th>Acciones</th></tr></thead><tbody>${data.map(d=>`<tr><td>${esc(docTypes[d.tipo]?.label||d.tipo)}</td><td>${esc(d.numero||"—")}</td><td>${esc(d.fecha)}</td><td>${esc(d.estado)}</td><td>${d.inventario_aplicado?"Aplicado":"Sin aplicar"}</td><td><button type="button" data-export="${d.id}">Excel<button type="button" class="secondary" data-pdf="${d.id}">Excel / Imprimir</button>${["INGRESO","SALIDA","DEVOLUCION"].includes(d.tipo)&&!d.inventario_aplicado&&d.estado!=="ANULADO"?` <button type="button" class="confirm" data-confirm="${d.id}">Confirmar movimiento</button>`:""}</td></tr>`).join("")}</tbody></table></div>`;
     host.querySelectorAll("[data-export]").forEach(b=>b.onclick=()=>exportDocument(b.dataset.export));
-    host.querySelectorAll("[data-pdf]").forEach(b=>b.onclick=()=>printDocument(b.dataset.pdf));
+    host.querySelectorAll("[data-pdf]").forEach(b=>{
+  b.onclick=()=>exportDocument(b.dataset.pdf);
+});
     host.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=()=>confirmDocument(b.dataset.confirm));
   }
 
