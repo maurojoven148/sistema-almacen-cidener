@@ -8,217 +8,183 @@
 
   <title>Cidener Technology | Sistema de Control de Almacén</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="styles.css">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-  <script src="config.js"></script>
-  <script defer src="app.js"></script>
-  <script defer src="interacciones.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-
   <!-- INICIO DE SESIÓN -->
   <section id="login" class="login">
+    <div class="login-card">
 
-    <div class="login-brand">
-      <div class="brand-mark">C</div>
-
-      <div>
-        <span class="eyebrow">CIDENER TECHNOLOGY</span>
-        <h1>Sistema de Control de Almacén</h1>
+      <div class="login-brand">
+        <div class="login-logo">CT</div>
+        <h1>Cidener Technology</h1>
+        <p>Sistema de Control de Almacén</p>
       </div>
-    </div>
 
-    <p class="login-intro">
-      Gestiona tus equipos, insumos y movimientos desde un solo lugar.
-    </p>
+      <form id="login-form">
 
-    <form id="login-form">
-
-      <label for="email">Correo electrónico</label>
-
-      <input
-        id="email"
-        type="email"
-        placeholder="nombre@empresa.com"
-        autocomplete="username"
-        required
-      >
-
-      <label for="password">Contraseña</label>
-
-      <div class="password-wrapper">
-
-        <input
-          id="password"
-          type="password"
-          placeholder="Ingresa tu contraseña"
-          autocomplete="current-password"
-          required
-        >
-
-        <button
-          type="button"
-          id="togglePassword"
-          class="password-toggle"
-          aria-label="Mostrar contraseña"
-          title="Mostrar contraseña"
-          aria-pressed="false"
-        >
-
-          <svg
-            id="passwordEye"
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+        <div class="form-group">
+          <label for="email">Correo electrónico</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="Ingresa tu correo electrónico"
+            autocomplete="username"
+            required
           >
-            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
+        </div>
 
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+
+          <div class="password-wrapper">
+            <input
+              id="password"
+              type="password"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              id="togglePassword"
+              class="password-toggle"
+              aria-label="Mostrar contraseña"
+              title="Mostrar contraseña"
+              aria-pressed="false"
+            >
+              <svg
+                id="passwordEye"
+                xmlns="http://www.w3.org/2000/svg"
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          Iniciar sesión
         </button>
 
+        <p id="msg" class="message"></p>
+
+      </form>
+
+      <div class="login-footer">
+        <span>© 2026 Cidener Technology</span>
+        <span>Sistema de gestión de almacén</span>
       </div>
 
-      <button type="submit" class="login-submit">
-        Iniciar sesión
-        <span aria-hidden="true">→</span>
-      </button>
-
-      <p id="msg" role="alert"></p>
-
-    </form>
-
-    <div class="login-foot">
-      <span class="status-dot"></span>
-      Plataforma de gestión de almacén
     </div>
-
   </section>
 
-  <!-- APLICACIÓN -->
-  <div id="app" hidden>
 
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app" class="app" hidden>
+
+    <!-- BARRA LATERAL -->
     <aside class="sidebar">
 
-      <a class="brand" href="#" aria-label="Cidener Technology, inicio">
+      <div class="sidebar-brand">
+        <div class="brand-logo">CT</div>
 
-        <span class="brand-mark">C</span>
-
-        <span class="brand-copy">
+        <div class="brand-info">
           <strong>CIDENER</strong>
-          <small>TECHNOLOGY</small>
-        </span>
-
-      </a>
-
-      <div class="side-caption">MENÚ PRINCIPAL</div>
-
-      <nav id="nav" aria-label="Navegación principal"></nav>
-
-      <div class="sidebar-bottom">
-
-        <div class="side-help-icon">✦</div>
-
-        <strong>Almacén organizado</strong>
-
-        <span>
-          Todo bajo control, en un solo lugar.
-        </span>
-
+          <span>Technology</span>
+        </div>
       </div>
 
-      <div class="sidebar-version">
-        CIDENER · SISTEMA DE ALMACÉN
+      <div class="sidebar-section">
+        <span class="sidebar-label">MENÚ PRINCIPAL</span>
+        <nav id="nav"></nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="user-avatar">CT</div>
+          <div class="user-info">
+            <strong>Cidener Technology</strong>
+            <span>Administrador</span>
+          </div>
+        </div>
+
+        <button id="logout" type="button" class="logout-button">
+          <span>↪</span>
+          Cerrar sesión
+        </button>
       </div>
 
     </aside>
 
-    <div class="workspace">
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-layout">
 
       <header class="topbar">
 
-        <div class="topbar-heading">
-
-          <span class="topbar-kicker">
-            CENTRO DE OPERACIONES
-          </span>
-
-          <strong>Gestión de inventario</strong>
-
+        <div class="topbar-left">
+          <div class="topbar-heading">
+            <span class="topbar-subtitle">SISTEMA DE ALMACÉN</span>
+            <h2 id="title">Panel principal</h2>
+          </div>
         </div>
 
-        <div class="topbar-actions">
+        <div class="topbar-right">
+          <div class="system-status">
+            <span class="status-indicator"></span>
+            Sistema conectado
+          </div>
 
-          <span class="online-pill">
-            <i></i>
-            Sistema activo
-          </span>
-
-          <button
-            id="logout"
-            type="button"
-            class="logout-button"
-          >
-            <span aria-hidden="true">↪</span>
-            Cerrar sesión
-          </button>
-
+          <div class="topbar-brand">
+            Cidener Technology
+          </div>
         </div>
 
       </header>
 
-      <main>
 
-        <div class="page-heading">
-
-          <div>
-
-            <span class="section-kicker">
-              TU ESPACIO DE TRABAJO
-            </span>
-
-            <h1 id="title">Panel principal</h1>
-
-          </div>
-
-          <div class="date-chip">
-            <span aria-hidden="true">◷</span>
-            Control centralizado
-          </div>
-
-        </div>
+      <main class="workspace">
 
         <div id="content"></div>
 
-        <footer class="app-footer">
-          CIDENER TECHNOLOGY
-          <span>·</span>
-          Sistema de Control de Almacén
-        </footer>
-
       </main>
+
+
+      <footer class="app-footer">
+        <span>© 2026 Cidener Technology</span>
+        <span>Sistema de Control de Almacén</span>
+      </footer>
 
     </div>
 
   </div>
+
+
+  <!-- LIBRERÍAS Y ARCHIVOS DEL SISTEMA -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="interacciones.js"></script>
+
 
   <!-- MOSTRAR / OCULTAR CONTRASEÑA -->
   <script>
@@ -231,23 +197,23 @@
 
       toggle.addEventListener("click", () => {
 
-        const visible = password.type === "password";
+        const mostrar = password.type === "password";
 
-        password.type = visible ? "text" : "password";
+        password.type = mostrar ? "text" : "password";
 
         toggle.setAttribute(
           "aria-label",
-          visible ? "Ocultar contraseña" : "Mostrar contraseña"
+          mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
         );
 
         toggle.setAttribute(
           "title",
-          visible ? "Ocultar contraseña" : "Mostrar contraseña"
+          mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
         );
 
-        toggle.setAttribute("aria-pressed", String(visible));
+        toggle.setAttribute("aria-pressed", String(mostrar));
 
-        eye.innerHTML = visible
+        eye.innerHTML = mostrar
           ? `
             <path d="M3 3l18 18"/>
             <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
