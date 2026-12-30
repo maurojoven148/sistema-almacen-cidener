@@ -1287,17 +1287,11 @@ table.lista tbody tr:nth-child(even) { background: #f4f8fd; }
 .hoja-barra input { flex: 1; min-width: 180px; padding: 10px; border: 1px solid #b9cfee; border-radius: 8px; font: inherit; }
 .hoja-barra button { padding: 10px 14px; border: 0; border-radius: 8px; background: #15803d; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .hoja-scroll { overflow: auto; max-height: 65vh; }
-table.excel { border-collapse: collapse; width: 100%; font-size: 13px; background: #fff; }
-table.excel th, table.excel td { border: 1px solid #c3d0df; padding: 7px 10px; text-align: left; white-space: nowrap; }
-table.excel th { position: sticky; top: 0; background: #15803d; color: #fff; }
-table.excel .grupo td { background: #dcfce7; font-weight: 700; }
-table.excel tr.bajo td { background: #fee2e2; }
 dialog.publico.ancho { width: min(1000px, 96vw); }
 .app .panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* Filas compactas, sin columna de acciones */
 .app table.lista th, .app table.lista td { padding: 6px 10px !important; height: auto !important; line-height: 1.3; font-size: 13px; vertical-align: middle; }
-.app table.excel th, .app table.excel td { padding: 4px 8px !important; line-height: 1.25; }
 .app table.lista tbody tr { cursor: pointer; }
 .app table.lista tbody tr:hover td { background: #eaf3ff; }
 .app table.lista tbody tr.elegida td { background: #cfe3ff; }
@@ -1309,13 +1303,7 @@ dialog.publico.ancho { width: min(1000px, 96vw); }
 @media (max-width: 680px) { .app .table-wrap td.acc { width: 0; height: 0 !important; } .app .table-wrap td { padding: 3px 6px !important; } }
 
 /* Tablas con el tema de la app y animaciones */
-.app table.excel th, dialog.publico table.excel th { background: #0a5ccc; border-color: #0a4ea8; color: #fff; }
-table.excel td { border-color: #d3e2f5; }
-table.excel .grupo td { background: #dbeafe; color: #06275c; }
-table.excel tbody tr:not(.grupo):not(.bajo):nth-child(even) td { background: #f4f8fd; }
-table.excel tbody tr:hover td { background: #fff3d6; }
 .hoja-barra button { background: #0066e3; }
-table.excel tbody tr, table.lista tbody tr { animation: fila .35s ease-out backwards; }
 table tbody tr:nth-child(2) { animation-delay: .04s; } table tbody tr:nth-child(3) { animation-delay: .08s; }
 table tbody tr:nth-child(4) { animation-delay: .12s; } table tbody tr:nth-child(n+5) { animation-delay: .16s; }
 .app td, .app tr td { transition: background .2s; }
@@ -1326,3 +1314,31 @@ table tbody tr:nth-child(4) { animation-delay: .12s; } table tbody tr:nth-child(
 @media (prefers-reduced-motion: reduce) { table tbody tr, .menu > div, .aviso-stock { animation: none !important; } }
 .app .record > button { align-self: end; min-height: 44px; }
 .app .app-footer { color: #456; font-size: 12px; }
+
+/* ===== Un solo diseño para todas las tablas ===== */
+.app #content table, dialog table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(6,39,92,.1); font-size: 13px; }
+table.datos { overflow: visible !important; }
+.app #content table th, dialog table th { position: sticky; top: 0; z-index: 1; padding: 9px 12px !important; text-align: left; white-space: nowrap; color: #fff; background: linear-gradient(135deg,#0066e3,#4f46e5); border: 0; }
+.app #content table td, dialog table td { padding: 7px 12px !important; border: 0; border-bottom: 1px solid #e8eef8; line-height: 1.3; }
+.app #content table tbody tr:hover td, dialog table tbody tr:hover td { background: #eef4ff; }
+.app #content table tbody tr.elegida td { background: #dbe7ff; }
+table.datos .grupo td { background: #f1ecff !important; color: #3730a3; font-weight: 700; }
+table.datos tr.bajo td { background: #ffe9e9; color: #9f1239; }
+.app #content table th.acc { padding: 0 !important; }
+.app #content table td.acc { padding: 0 !important; border: 0; }
+
+dialog.ventana { width: min(1000px,95vw); max-height: 88vh; padding: 16px; border: 0; border-radius: 18px; background: #f6f9ff; border-top: 6px solid #0066e3; box-shadow: 0 30px 80px rgba(6,39,92,.45); }
+dialog.ventana::backdrop { background: rgba(6,25,62,.6); backdrop-filter: blur(5px); }
+dialog.ventana[open] { animation: saltar .38s cubic-bezier(.2,1.3,.4,1); }
+dialog.ventana.saliendo { animation: salir .18s ease-in forwards; }
+dialog.ventana .panel { border: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
+dialog.ventana h3 { margin: 0 48px 12px 0; color: #06275c; }
+dialog.ventana .cerrar { position: absolute; right: 12px; top: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #e3edff; color: #06275c; cursor: pointer; transition: transform .25s; }
+dialog.ventana .cerrar:hover { transform: rotate(90deg); }
+@keyframes saltar { from { opacity: 0; transform: translateY(40px) scale(.9); } }
+@keyframes salir { to { opacity: 0; transform: translateY(20px) scale(.95); } }
+.version { position: fixed; left: 10px; bottom: 8px; z-index: 30; padding: 3px 9px; border-radius: 10px; background: rgba(255,255,255,.9); color: #06275c; font-size: 11px; font-weight: 700; pointer-events: none; }
+@media (max-width: 680px) { .app #content .table-wrap table { box-shadow: none; background: none; } .app #content .table-wrap thead { display: none; } .app #content .table-wrap td.acc { border: 0; } }
+@media (prefers-reduced-motion: reduce) { dialog.ventana[open], dialog.ventana.saliendo { animation: none; } }
+dialog.ventana .cerrar { z-index: 5; }
+.app #content table th, dialog table th { background: #2457d6; } dialog.ventana h3 { line-height: 1.6; padding-left: 4px; }

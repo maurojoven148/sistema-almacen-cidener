@@ -10,7 +10,7 @@
     const cols = filas.length ? Object.keys(filas[0]).filter(k => k !== grupo && k !== "_bajo") : [];
     host.innerHTML = `<section class="panel hoja"><h3>${esc(titulo)}</h3>
       <div class="hoja-barra"><input type="search" placeholder="Buscar producto, código, serie, marca...">
-      <button type="button">⬇ Descargar para Excel</button></div><div class="hoja-cuerpo"></div></section>`;
+      <button type="button">⬇ Descargar</button></div><div class="hoja-cuerpo"></div></section>`;
     const buscar = host.querySelector("input"), cuerpo = host.querySelector(".hoja-cuerpo");
     let visibles = filas;
     const pintar = () => {
@@ -18,7 +18,7 @@
       visibles = filas.filter(f => Object.values(f).join(" ").toLowerCase().includes(q));
       const grupos = {};
       visibles.forEach(f => (grupos[f[grupo]] ||= []).push(f));
-      cuerpo.innerHTML = !visibles.length ? "<p>No hay registros.</p>" : `<div class="hoja-scroll"><table class="excel">
+      cuerpo.innerHTML = !visibles.length ? "<p>No hay registros.</p>" : `<div class="hoja-scroll"><table class="datos">
         <thead><tr><th>#</th>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>
         ${Object.entries(grupos).map(([g, fs]) => {
           const total = fs.reduce((n, f) => n + (Number(f.Cantidad) || 0), 0);
@@ -46,8 +46,21 @@
     return data || [];
   }
 
-  async function detalle(tipo, host) {
-    host.textContent = "Cargando...";
+  // Ventana emergente del panel
+  function ventana() {
+    const d = document.body.appendChild(nodo("dialog", { className: "ventana" }));
+    d.innerHTML = '<button type="button" class="cerrar" aria-label="Cerrar">✕</button><div>Cargando...</div>';
+    const cerrar = () => { d.classList.add("saliendo"); setTimeout(() => d.close(), 180); };
+    d.firstChild.onclick = cerrar;
+    d.onclick = e => { if (e.target === d) cerrar(); };
+    d.oncancel = e => { e.preventDefault(); cerrar(); };
+    d.onclose = () => d.remove();
+    d.showModal();
+    return d.lastChild;
+  }
+
+  async function detalle(tipo) {
+    const host = ventana();
     try {
       const [cat, mod, uni, ins, ubi, mov] = await Promise.all(["categorias", "modelos", "unidades", "insumos", "ubicaciones", "movimientos"].map(leer));
       const de = (lista, id) => lista.find(x => x.id === id) || {};
@@ -64,7 +77,6 @@
         "Categorías": [modelos.map(m => ({ ...m })), "Categoría"]
       };
       tabla(host, tipo, ...vistas[tipo]);
-      host.scrollIntoView({ behavior: "smooth" });
     } catch (e) {
       host.textContent = "No se pudo cargar: " + e.message;
     }
@@ -75,11 +87,9 @@
     if (!cards || cards.dataset.listo) return;
     cards.dataset.listo = "1";
     cards.appendChild(nodo("div", { className: "card", textContent: "Categorías" })).appendChild(nodo("strong", { textContent: "☰" }));
-    const host = nodo("div", { id: "detalle" });
-    cards.after(host);
     cards.querySelectorAll(".card").forEach(c => {
       const tipo = c.firstChild.textContent.trim();
-      Object.assign(c, { tabIndex: 0, onclick: () => detalle(tipo, host) });
+      Object.assign(c, { tabIndex: 0, onclick: () => detalle(tipo) });
       c.setAttribute("role", "button");
       c.onkeydown = e => { if (e.key === "Enter") c.click(); };
     });
@@ -91,7 +101,7 @@
   }
 
   function listas() {
-    document.querySelectorAll("#content table:not(.excel)").forEach(t => {
+    document.querySelectorAll("#content table:not(.datos)").forEach(t => {
       t.classList.add("lista");
       t.querySelectorAll("tbody td").forEach(td => {
         if (td.querySelector("details.menu")) return;
