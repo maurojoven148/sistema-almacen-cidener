@@ -135,5 +135,40 @@
     caja.style.top = (r.bottom + caja.offsetHeight > innerHeight ? r.top - caja.offsetHeight : r.bottom) + "px";
   });
   addEventListener("scroll", () => cerrarMenus(), true);
-  new MutationObserver(() => { panel(); listas(); }).observe($("#content"), { childList: true, subtree: true });
+  // ---------- Cantidad por producto en Equipos ----------
+  async function resumen() {
+    const tablaLista = $("#content #rows table");
+    if (!$("#caja-cantidad") || !$("#rows") || (tablaLista && tablaLista.dataset.contada) || $("#rows").textContent === "Cargando...") return;
+    if (tablaLista) tablaLista.dataset.contada = "1";
+    let host = $("#resumen-equipos");
+    if (!host) {
+      host = nodo("div", { id: "resumen-equipos" });
+      $("#rows").closest(".panel").before(host);
+    }
+    try {
+      const [cat, mod, uni] = await Promise.all(["categorias", "modelos", "unidades"].map(leer));
+      const filas = mod.map(m => {
+        const us = uni.filter(u => u.modelo_id === m.id);
+        return { "Categoría": cat.find(c => c.id === m.categoria_id)?.nombre || "Sin categoría", "Producto": m.nombre, "Marca": m.marca,
+          "Cantidad": us.filter(u => String(u.estado).toUpperCase() === "DISPONIBLE").length, "Registrados": us.length };
+      }).filter(f => f.Registrados);
+      tabla(host, "Cantidad por producto", filas, "Categoría");
+    } catch (e) {
+      host.textContent = "No se pudo contar: " + e.message;
+    }
+  }
+
+  // ---------- Aviso de stock bajo en el panel ----------
+  async function alerta() {
+    const cards = $("#content .cards");
+    if (!cards || cards.dataset.alerta) return;
+    cards.dataset.alerta = "1";
+    const { data } = await sb().from("insumos").select("*").limit(1000);
+    const bajos = (data || []).filter(i => Number(i.stock_actual) <= Number(i.stock_minimo));
+    if (bajos.length && cards.isConnected) {
+      cards.before(nodo("div", { className: "aviso-stock", textContent: "⚠️ Por reponer: " + bajos.map(i => `${i.nombre} (${Number(i.stock_actual)})`).join(", ") }));
+    }
+  }
+
+  new MutationObserver(() => { panel(); listas(); resumen(); alerta(); }).observe($("#content"), { childList: true, subtree: true });
 })();

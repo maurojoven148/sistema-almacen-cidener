@@ -330,6 +330,7 @@
         <h3 id="form-title">Nuevo registro</h3>
         <form class="record" id="rec">
           ${d.fields.map(f => `<label>${esc(f[1].replace("ID ", "").replace(/^./, c => c.toUpperCase()))}${control(f)}</label>`).join("")}
+          ${page === "unidades" ? '<label id="caja-cantidad">Cantidad<input name="cantidad" type="number" min="1" max="100" step="1" value="1"><small>Para varios: escribe una serie base (se numera -1, -2…) o las series separadas por coma.</small></label>' : ""}
           <button type="submit">Guardar</button>
           <button type="button" class="secondary" id="cancel" hidden>Cancelar edición</button>
         </form>
@@ -346,6 +347,7 @@
       form.reset();
       $("#form-title").textContent = "Nuevo registro";
       $("#cancel").hidden = true;
+      if ($("#caja-cantidad")) $("#caja-cantidad").hidden = false;
     };
 
     const draw = () => {
@@ -393,6 +395,7 @@
         });
         $("#form-title").textContent = "Editar registro";
         $("#cancel").hidden = false;
+        if ($("#caja-cantidad")) $("#caja-cantidad").hidden = true;
         form.scrollIntoView({ block: "center" });
         return;
       }
@@ -424,11 +427,20 @@
         const { data } = await sb.auth.getUser();
         obj.usuario_id = data.user?.id;
       }
+      let filas = [obj];
+      if (page === "unidades" && !editId) {
+        const series = String(obj.numero_serie || "").split(",").map(x => x.trim()).filter(Boolean);
+        const n = Number(form.elements.cantidad.value) || 1;
+        if (!series.length) return notify("Completa el número de serie.");
+        if (series.length > 1) filas = series.map(s => ({ ...obj, numero_serie: s }));
+        else if (n > 100) return notify("Error: máximo 100 por vez.");
+        else if (n > 1) filas = Array.from({ length: n }, (_, i) => ({ ...obj, numero_serie: `${series[0]}-${i + 1}` }));
+      }
       const { error } = editId
         ? await sb.from(page).update(obj).eq("id", editId)
-        : await sb.from(page).insert(obj);
+        : await sb.from(page).insert(filas);
       if (error) return notify("Error: " + error.message);
-      notify(editId ? "Cambios guardados." : "Registro guardado.");
+      notify(editId ? "Cambios guardados." : filas.length > 1 ? `${filas.length} equipos guardados.` : "Registro guardado.");
       reset();
       load();
     };
