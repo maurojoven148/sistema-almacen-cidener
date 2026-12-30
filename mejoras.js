@@ -101,13 +101,11 @@
         menu.innerHTML = '<summary aria-label="Opciones">⋮</summary><div></div>';
         menu.lastChild.append(...botones);
         td.appendChild(menu);
-        menu.ontoggle = () => {
-          if (!menu.open) return;
-          cerrarMenus(menu);
-          const r = menu.firstChild.getBoundingClientRect(), caja = menu.lastChild;
-          caja.style.left = Math.max(8, r.right - caja.offsetWidth) + "px";
-          caja.style.top = (r.bottom + caja.offsetHeight > innerHeight ? r.top - caja.offsetHeight : r.bottom) + "px";
-        };
+        // La columna de acciones se oculta; las opciones salen al tocar la fila
+        td.classList.add("acc");
+        t.querySelector("thead tr")?.cells[td.cellIndex]?.classList.add("acc");
+        td.parentElement.tabIndex = 0;
+        td.parentElement.onkeydown = e => { if (e.key === "Enter" && e.target === td.parentElement) td.parentElement.click(); };
       });
       t.querySelectorAll("thead th").forEach((th, i, todos) => {
         if (i === todos.length - 1 || th.onclick) return;
@@ -122,7 +120,19 @@
   }
 
   document.addEventListener("click", e => {
-    if (!e.target.closest("details.menu > summary")) cerrarMenus();
+    const fila = e.target.closest("#content table.lista tbody tr");
+    const menu = fila?.querySelector("details.menu");
+    const ignorar = e.target.closest("button, select, input, a, details.menu");
+    const abrir = menu && !ignorar && !menu.open;
+    cerrarMenus();
+    document.querySelectorAll("tr.elegida").forEach(tr => tr.classList.remove("elegida"));
+    if (!abrir) return;
+    fila.classList.add("elegida");
+    menu.open = true;
+    const r = fila.getBoundingClientRect(), caja = menu.lastElementChild;
+    const x = e.clientX || r.left + 40;
+    caja.style.left = Math.max(8, Math.min(x, innerWidth - caja.offsetWidth - 8)) + "px";
+    caja.style.top = (r.bottom + caja.offsetHeight > innerHeight ? r.top - caja.offsetHeight : r.bottom) + "px";
   });
   addEventListener("scroll", () => cerrarMenus(), true);
   new MutationObserver(() => { panel(); listas(); }).observe($("#content"), { childList: true, subtree: true });

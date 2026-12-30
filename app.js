@@ -329,7 +329,7 @@
       <section class="panel">
         <h3 id="form-title">Nuevo registro</h3>
         <form class="record" id="rec">
-          ${d.fields.map(f => `<label>${esc(f[1].replace("ID ", ""))}${control(f)}</label>`).join("")}
+          ${d.fields.map(f => `<label>${esc(f[1].replace("ID ", "").replace(/^./, c => c.toUpperCase()))}${control(f)}</label>`).join("")}
           <button type="submit">Guardar</button>
           <button type="button" class="secondary" id="cancel" hidden>Cancelar edición</button>
         </form>
@@ -355,7 +355,7 @@
       $("#rows").innerHTML = !shown.length
         ? `<p class="empty">${rows.length ? "Sin coincidencias." : "Todavía no hay registros. Usa el formulario para crear el primero."}</p>`
         : `<div class="table-wrap"><table>
-            <thead><tr>${d.fields.map(f => `<th>${esc(f[1].replace("ID ", ""))}</th>`).join("")}<th>Acciones</th></tr></thead>
+            <thead><tr>${d.fields.map(f => `<th>${esc(f[1].replace("ID ", "").replace(/^./, c => c.toUpperCase()))}</th>`).join("")}<th>Acciones</th></tr></thead>
             <tbody>${shown.map(r => `<tr>
               ${d.fields.map(([k]) => `<td>${esc(text(r, k))}</td>`).join("")}
               <td class="actions">
