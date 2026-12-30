@@ -13,6 +13,8 @@
 
   let hideTimer = null;
   let fadeTimer = null;
+  let showTimer = null;
+  let actual = null;
 
   // Mensajes de ayuda automáticos
   const ayudas = [
@@ -61,6 +63,8 @@
   }
 
   function ocultarTooltip() {
+    clearTimeout(showTimer);
+    actual = null;
     clearTimeout(hideTimer);
     clearTimeout(fadeTimer);
 
@@ -100,8 +104,10 @@
 
     // Desaparece automáticamente a los 3 segundos
     hideTimer = setTimeout(() => {
+      const visto = actual;
       ocultarTooltip();
-    }, 3000);
+      actual = visto;
+    }, 2000);
   }
 
   // Detectar el cursor sobre botones, campos, tablas y tarjetas
@@ -115,7 +121,11 @@
     const mensaje = obtenerMensaje(elemento);
 
     if (mensaje) {
-      mostrarTooltip(elemento, mensaje);
+      if (elemento === actual) return;
+      actual = elemento;
+      clearTimeout(showTimer);
+      // Aparece solo si el cursor se queda 2 segundos
+      showTimer = setTimeout(() => mostrarTooltip(elemento, mensaje), 2000);
     }
   });
 
@@ -132,6 +142,7 @@
 
   // Ocultar al desplazarse
   window.addEventListener("scroll", ocultarTooltip, true);
+  document.addEventListener("click", () => { clearTimeout(showTimer); ocultarTooltip(); });
 
   // Ocultar al cambiar tamaño de pantalla
   window.addEventListener("resize", ocultarTooltip);

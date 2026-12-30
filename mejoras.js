@@ -1,0 +1,129 @@
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const sb = () => window.sbCidener;
+  const nodo = (tag, props) => Object.assign(document.createElement(tag), props);
+
+  // ---------- Tabla tipo Excel: grupos, buscador, totales y descarga ----------
+  function tabla(host, titulo, filas, grupo) {
+    const cols = filas.length ? Object.keys(filas[0]).filter(k => k !== grupo && k !== "_bajo") : [];
+    host.innerHTML = `<section class="panel hoja"><h3>${esc(titulo)}</h3>
+      <div class="hoja-barra"><input type="search" placeholder="Buscar producto, código, serie, marca...">
+      <button type="button">⬇ Descargar para Excel</button></div><div class="hoja-cuerpo"></div></section>`;
+    const buscar = host.querySelector("input"), cuerpo = host.querySelector(".hoja-cuerpo");
+    let visibles = filas;
+    const pintar = () => {
+      const q = buscar.value.toLowerCase();
+      visibles = filas.filter(f => Object.values(f).join(" ").toLowerCase().includes(q));
+      const grupos = {};
+      visibles.forEach(f => (grupos[f[grupo]] ||= []).push(f));
+      cuerpo.innerHTML = !visibles.length ? "<p>No hay registros.</p>" : `<div class="hoja-scroll"><table class="excel">
+        <thead><tr><th>#</th>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>
+        ${Object.entries(grupos).map(([g, fs]) => {
+          const total = fs.reduce((n, f) => n + (Number(f.Cantidad) || 0), 0);
+          return `<tr class="grupo"><td colspan="${cols.length + 1}">${esc(g)} — ${fs.length} fila(s)${cols.includes("Cantidad") ? `, total ${total}` : ""}</td></tr>
+          ${fs.map((f, i) => `<tr class="${f._bajo ? "bajo" : ""}"><td>${i + 1}</td>${cols.map(c => `<td>${esc(f[c])}</td>`).join("")}</tr>`).join("")}`;
+        }).join("")}</tbody></table></div>`;
+    };
+    buscar.oninput = pintar;
+    host.querySelector(".hoja-barra button").onclick = () => {
+      const celda = v => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+      const todas = [grupo, ...cols];
+      const csv = "\ufeff" + [todas, ...visibles.map(f => todas.map(c => f[c]))].map(r => r.map(celda).join(";")).join("\r\n");
+      const a = nodo("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: `${titulo}.csv` });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    pintar();
+  }
+  window.tablaExcel = tabla;
+
+  // ---------- Panel principal ----------
+  async function leer(t) {
+    const { data, error } = await sb().from(t).select("*").limit(1000);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function detalle(tipo, host) {
+    host.textContent = "Cargando...";
+    try {
+      const [cat, mod, uni, ins, ubi, mov] = await Promise.all(["categorias", "modelos", "unidades", "insumos", "ubicaciones", "movimientos"].map(leer));
+      const de = (lista, id) => lista.find(x => x.id === id) || {};
+      const categoria = m => de(cat, m.categoria_id).nombre || "Sin categoría";
+      const equipos = uni.map(u => { const m = de(mod, u.modelo_id); return { "Categoría": categoria(m), "Código": m.codigo_interno, "Producto": m.nombre, "Marca": m.marca, "Serie": u.numero_serie, "Cantidad": 1, "Estado": u.estado, "Ubicación": de(ubi, u.ubicacion_id).nombre }; });
+      const insumos = ins.map(i => ({ "Categoría": "Insumos", "Código": i.codigo, "Producto": i.nombre, "Cantidad": Number(i.stock_actual) || 0, "Unidad": i.unidad_medida, "Mínimo": i.stock_minimo, "Ubicación": de(ubi, i.ubicacion_id).nombre, _bajo: Number(i.stock_actual) <= Number(i.stock_minimo) }));
+      const modelos = mod.map(m => ({ "Categoría": categoria(m), "Código": m.codigo_interno, "Producto": m.nombre, "Marca": m.marca, "Cantidad": uni.filter(u => u.modelo_id === m.id && String(u.estado).toUpperCase() === "DISPONIBLE").length, "Registrados": uni.filter(u => u.modelo_id === m.id).length }));
+      const movimientos = mov.map(x => {
+        const u = de(uni, x.unidad_id), m = de(mod, u.modelo_id);
+        return { "Tipo": x.tipo, "Fecha": x.fecha ? new Date(x.fecha).toLocaleString("es-BO") : "", "Producto": x.insumo_id ? de(ins, x.insumo_id).nombre : m.nombre, "Serie": u.numero_serie, "Cantidad": Number(x.cantidad), "Responsable": x.responsable };
+      });
+      const vistas = {
+        "Equipos": [equipos, "Categoría"], "Insumos": [insumos, "Categoría"], "Modelos": [modelos, "Categoría"], "Movimientos": [movimientos, "Tipo"],
+        "Categorías": [modelos.map(m => ({ ...m })), "Categoría"]
+      };
+      tabla(host, tipo, ...vistas[tipo]);
+      host.scrollIntoView({ behavior: "smooth" });
+    } catch (e) {
+      host.textContent = "No se pudo cargar: " + e.message;
+    }
+  }
+
+  function panel() {
+    const cards = $("#content .cards");
+    if (!cards || cards.dataset.listo) return;
+    cards.dataset.listo = "1";
+    cards.appendChild(nodo("div", { className: "card", textContent: "Categorías" })).appendChild(nodo("strong", { textContent: "☰" }));
+    const host = nodo("div", { id: "detalle" });
+    cards.after(host);
+    cards.querySelectorAll(".card").forEach(c => {
+      const tipo = c.firstChild.textContent.trim();
+      Object.assign(c, { tabIndex: 0, onclick: () => detalle(tipo, host) });
+      c.setAttribute("role", "button");
+      c.onkeydown = e => { if (e.key === "Enter") c.click(); };
+    });
+  }
+
+  // ---------- Menú de tres puntos y listas ordenables ----------
+  function cerrarMenus(salvo) {
+    document.querySelectorAll("details.menu[open]").forEach(m => { if (m !== salvo) m.open = false; });
+  }
+
+  function listas() {
+    document.querySelectorAll("#content table:not(.excel)").forEach(t => {
+      t.classList.add("lista");
+      t.querySelectorAll("tbody td").forEach(td => {
+        if (td.querySelector("details.menu")) return;
+        const botones = [...td.children].filter(x => x.matches("button, .hint"));
+        if (!botones.some(b => b.matches("button"))) return;
+        const menu = nodo("details", { className: "menu" });
+        menu.innerHTML = '<summary aria-label="Opciones">⋮</summary><div></div>';
+        menu.lastChild.append(...botones);
+        td.appendChild(menu);
+        menu.ontoggle = () => {
+          if (!menu.open) return;
+          cerrarMenus(menu);
+          const r = menu.firstChild.getBoundingClientRect(), caja = menu.lastChild;
+          caja.style.left = Math.max(8, r.right - caja.offsetWidth) + "px";
+          caja.style.top = (r.bottom + caja.offsetHeight > innerHeight ? r.top - caja.offsetHeight : r.bottom) + "px";
+        };
+      });
+      t.querySelectorAll("thead th").forEach((th, i, todos) => {
+        if (i === todos.length - 1 || th.onclick) return;
+        th.onclick = () => {
+          const asc = th.dataset.orden !== "asc";
+          th.dataset.orden = asc ? "asc" : "desc";
+          const filas = [...t.tBodies[0].rows].sort((a, b) => a.cells[i].textContent.trim().localeCompare(b.cells[i].textContent.trim(), "es", { numeric: true }) * (asc ? 1 : -1));
+          t.tBodies[0].append(...filas);
+        };
+      });
+    });
+  }
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest("details.menu > summary")) cerrarMenus();
+  });
+  addEventListener("scroll", () => cerrarMenus(), true);
+  new MutationObserver(() => { panel(); listas(); }).observe($("#content"), { childList: true, subtree: true });
+})();

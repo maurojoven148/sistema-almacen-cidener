@@ -78,6 +78,16 @@
 
   function mostrar(pedir, data, cred) {
     dlg.className = "publico";
+    if (!pedir) {
+      dlg.className = "publico ancho";
+      dlg.innerHTML = '<form method="dialog"><button class="secondary">Cerrar</button></form><div>Cargando...</div>';
+      const host = dlg.lastElementChild;
+      publico().rpc("stock_detalle", cred).then(({ data, error }) => {
+        if (error) host.textContent = error.message;
+        else window.tablaExcel(host, "Stock disponible", data, "Categoría");
+      });
+      return;
+    }
     const grupos = {};
     data.forEach(x => (grupos[x.categoria] ||= []).push(x));
     dlg.innerHTML = `<form method="dialog"><button class="secondary">Cerrar</button></form>
@@ -230,3 +240,4 @@ new MutationObserver(() => {
     }));
   });
 }).observe(document.querySelector("#content"), { childList: true, subtree: true });
+

@@ -329,7 +329,7 @@
       <section class="panel">
         <h3 id="form-title">Nuevo registro</h3>
         <form class="record" id="rec">
-          ${d.fields.map(f => `<label>${esc(f[1])}${control(f)}</label>`).join("")}
+          ${d.fields.map(f => `<label>${esc(f[1].replace("ID ", ""))}${control(f)}</label>`).join("")}
           <button type="submit">Guardar</button>
           <button type="button" class="secondary" id="cancel" hidden>Cancelar edición</button>
         </form>
