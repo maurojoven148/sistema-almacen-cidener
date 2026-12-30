@@ -1342,3 +1342,22 @@ dialog.ventana .cerrar:hover { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { dialog.ventana[open], dialog.ventana.saliendo { animation: none; } }
 dialog.ventana .cerrar { z-index: 5; }
 .app #content table th, dialog table th { background: #2457d6; } dialog.ventana h3 { line-height: 1.6; padding-left: 4px; }
+
+/* ===== Animaciones de carga ===== */
+.cargador { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; background: rgba(6,25,62,.35); }
+.cargador:popover-open { display: grid; place-items: center; animation: aparecer .2s; }
+.cargador-caja { display: grid; justify-items: center; gap: 14px; padding: 24px 34px; border-radius: 18px; background: #fff; box-shadow: 0 20px 50px rgba(6,39,92,.35); }
+.cargador-caja img { width: 62px; height: 62px; animation: girar 1.2s cubic-bezier(.5,.1,.4,.9) infinite; }
+.puntos { display: flex; gap: 7px; }
+.puntos i { width: 10px; height: 10px; border-radius: 50%; background: #0066e3; animation: brincar .9s ease-in-out infinite; }
+.puntos i:nth-child(2) { animation-delay: .15s; } .puntos i:nth-child(3) { animation-delay: .3s; }
+.cargando-texto { font-size: 0 !important; text-align: center; padding: 14px; }
+.cargando-texto::before { content: ""; display: inline-block; width: 34px; height: 34px; border-radius: 50%; border: 4px solid #dbeafe; border-top-color: #0066e3; animation: girar .8s linear infinite; }
+.system-status { display: inline-flex; align-items: center; gap: 7px; }
+.system-status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #16a34a; animation: latir 1.6s infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes brincar { 40% { transform: translateY(-9px); opacity: .5; } }
+@keyframes latir { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.5); } 80%, 100% { box-shadow: 0 0 0 9px rgba(22,163,74,0); } }
+@keyframes aparecer { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cargador-caja img, .puntos i, .system-status::before { animation: none; } }
+#msg.cargando-texto { visibility: hidden; }
