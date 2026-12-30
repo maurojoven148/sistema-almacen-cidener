@@ -1325,3 +1325,4 @@ table tbody tr:nth-child(4) { animation-delay: .12s; } table tbody tr:nth-child(
 .aviso-stock { padding: 12px 16px; margin-bottom: 14px; border-radius: 10px; background: #fff3d6; border-left: 5px solid #f59e0b; animation: fila .4s; }
 @media (prefers-reduced-motion: reduce) { table tbody tr, .menu > div, .aviso-stock { animation: none !important; } }
 .app .record > button { align-self: end; min-height: 44px; }
+.app .app-footer { color: #456; font-size: 12px; }
